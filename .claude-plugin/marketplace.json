@@ -1,0 +1,19 @@
+{
+  "name": "publora",
+  "owner": {
+    "name": "Publora",
+    "email": "support@publora.com"
+  },
+  "metadata": {
+    "description": "Publora plugin for Claude Code: schedule and publish social posts through the Publora MCP server."
+  },
+  "plugins": [
+    {
+      "name": "publora",
+      "source": "./",
+      "description": "Draft, schedule and publish social posts to ten networks from Claude Code through the Publora MCP server.",
+      "version": "1.0.0",
+      "category": "productivity"
+    }
+  ]
+}
