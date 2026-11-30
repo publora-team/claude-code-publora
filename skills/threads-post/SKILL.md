@@ -2,7 +2,7 @@
 name: threads-post
 description: Create and schedule Threads posts, multi-part chains, image carousels and reply control via Publora MCP. Use when the user wants to post to Meta's Threads, including long content that Publora splits into a connected chain of replies past 500 characters. Not for Instagram (use instagram-post) or X threads (use x-post). Trigger with "post this to Threads", "schedule a Threads post" or "turn this into a Threads chain".
 allowed-tools: mcp__plugin_publora_publora__account_context, mcp__plugin_publora_publora__list_connections, mcp__plugin_publora_publora__list_posts, mcp__plugin_publora_publora__get_post, mcp__plugin_publora_publora__post_stats, mcp__plugin_publora_publora__profile_stats
-version: 1.0.4
+version: 1.0.5
 author: Publora <support@publora.com>
 license: MIT
 compatibility: Designed for Claude Code with the bundled Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key). Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
