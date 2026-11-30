@@ -12,7 +12,7 @@
       "name": "publora",
       "source": "./",
       "description": "Draft, schedule and publish social posts to ten networks from Claude Code through the Publora MCP server.",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "category": "productivity"
     }
   ]
