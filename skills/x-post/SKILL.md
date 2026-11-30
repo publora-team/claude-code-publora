@@ -5,7 +5,7 @@ allowed-tools: mcp__plugin_publora_publora__account_context, mcp__plugin_publora
 version: 1.0.0
 author: Publora <support@publora.com>
 license: MIT
-compatibility: Designed for Claude Code with the bundled Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key). Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
+compatibility: Designed for Claude Code with the bundled Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key). Requires a Publora account with the target social account connected; X posting needs a paid Publora plan (X is not on the free Starter plan).
 tags:
 - publora
 - x
@@ -30,7 +30,7 @@ Create and schedule posts to X (Twitter) using the Publora MCP server. Supports 
 ### Getting Started
 
 1. **Create account** at [publora.com/register](https://publora.com/register)
-2. **Choose Pro or Premium plan** (X/Twitter requires paid plan)
+2. **Choose a paid plan** (X/Twitter requires paid plan)
 3. **Connect X/Twitter** via OAuth in [Publora Dashboard](https://app.publora.com/dashboard)
 4. **Get an API key** at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api), only if your agent cannot sign in with OAuth or you will use the REST API fallback below
 5. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
@@ -184,7 +184,7 @@ Manage scheduled and draft posts. `update_post` also patches `content` and `plat
 
 ## Output
 
-`create_post` returns a `postGroupId` and the post's status: `draft` when no `scheduledTime` was sent, `scheduled` when a future time was sent, or published when `publishNow` was used. Call `get_post` with the `postGroupId` to see the per-platform result, including the published post URL or the platform error.
+`create_post` returns a `postGroupId` and the post's status: `draft` when no `scheduledTime` was sent, `scheduled` when a future time was sent, and with `publishNow: true` the post is sent right away at server time. Call `get_post` with the `postGroupId` to see the per-platform result, including the published post URL or the platform error.
 
 Tell the user the status, the scheduled time in their timezone, and the `postGroupId` so the post can be edited with `update_post` or removed with `delete_post`.
 
@@ -192,7 +192,7 @@ Tell the user the status, the scheduled time in their timezone, and the `postGro
 
 ### Important Restrictions
 
-1. **Pro plan required**: X/Twitter is excluded from the free Starter plan due to Twitter API costs.
+1. **Paid plan required**: X/Twitter is excluded from the free Starter plan due to Twitter API costs.
 
 2. **140-second video limit**: Publora validates X videos at 2 minutes 20 seconds (140 seconds). Longer videos fail validation.
 

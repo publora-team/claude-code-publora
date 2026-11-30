@@ -187,7 +187,7 @@ Note: `platformSettings` is accepted by the MCP `create_post` and `update_post` 
 
 ## Output
 
-`create_post` returns a `postGroupId` and the post's status: `draft` when no `scheduledTime` was sent, `scheduled` when a future time was sent, or published when `publishNow` was used. Call `get_post` with the `postGroupId` to see the per-platform result, including the published post URL or the platform error.
+`create_post` returns a `postGroupId` and the post's status: `draft` when no `scheduledTime` was sent, `scheduled` when a future time was sent, and with `publishNow: true` the post is sent right away at server time. Call `get_post` with the `postGroupId` to see the per-platform result, including the published post URL or the platform error.
 
 Tell the user the status, the scheduled time in their timezone, and the `postGroupId` so the post can be edited with `update_post` or removed with `delete_post`.
 
