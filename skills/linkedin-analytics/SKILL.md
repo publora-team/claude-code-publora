@@ -1,8 +1,8 @@
 ---
 name: linkedin-analytics
-description: Analyze LinkedIn performance and manage engagement through Publora. Use when the user asks how a LinkedIn post or account performed (impressions, reach, reactions, comments, reshares, follower growth) or wants to react, comment, reshare or resolve an @mention. Statistics run over the REST API, engagement over MCP tools. Not for creating posts (use linkedin-post). Trigger with "how did my LinkedIn post do" or "comment on this LinkedIn post".
+description: Analyze LinkedIn performance and manage engagement through Publora. Use when the user asks how a LinkedIn post or account performed (impressions, reach, reactions, comments, reshares, follower growth) or wants to react, comment, reshare or resolve an @mention. Statistics run over the REST API, engagement over MCP tools. Not for creating posts (use linkedin-post). Trigger with "how did my LinkedIn post do", "LinkedIn impressions", "LinkedIn follower growth", "like this LinkedIn post" or "comment on this LinkedIn post".
 allowed-tools: mcp__plugin_publora_publora__account_context, mcp__plugin_publora_publora__list_connections, mcp__plugin_publora_publora__list_posts, mcp__plugin_publora_publora__get_post, mcp__plugin_publora_publora__post_stats, mcp__plugin_publora_publora__profile_stats
-version: 1.0.1
+version: 1.0.2
 author: Publora <support@publora.com>
 license: MIT
 compatibility: Designed for Claude Code with the bundled Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key). Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
@@ -22,69 +22,16 @@ Track impressions, engagement and follower growth for your LinkedIn posts and pr
 
 ## Prerequisites
 
+- A Publora account. LinkedIn connected with OAuth in the [Publora dashboard](https://app.publora.com/dashboard).
+- The Publora MCP server (`https://mcp.publora.com/mcp`) connected to your agent; it signs in with OAuth.
+
+Read these only when you need them:
+
+- [Setup and REST API fallback](references/setup.md)
+- [Metrics reference](references/metrics.md)
+- [Troubleshooting](references/troubleshooting.md)
+
 **Plans:** Works on the free Starter plan. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
-
-### Getting Started
-
-1. **Create account** at [publora.com/register](https://publora.com/register) (free)
-2. **Connect LinkedIn** via OAuth in [Publora Dashboard](https://app.publora.com/dashboard)
-3. **Get an API key** at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api), only if your agent cannot sign in with OAuth or you will use the REST API fallback below
-4. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
-   - **Older manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. If you find such an entry, tell the user and ask before changing anything. With their approval, either point that entry to `https://mcp.publora.com/mcp` in its current scope, keeping its authentication and account, or remove only that old entry once the bundled connection works with the intended account. Never add a second entry or delete credentials on your own.
-   - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
-   - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
-```
-
-   - **Agents without OAuth:** send the API key as `Authorization: Bearer $PUBLORA_API_KEY`:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp \
-  --header "Authorization: Bearer $PUBLORA_API_KEY"
-```
-
-   Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
-
-### REST API Fallback
-
-If the MCP server is unavailable or returns errors, use the REST API directly:
-
-**Base URL:** `https://api.publora.com/api/v1`
-
-**Authentication:** Use `x-publora-key` header (NOT `Authorization: Bearer`). Keep the key in the `PUBLORA_API_KEY` environment variable and reference it as `$PUBLORA_API_KEY`; never paste the key into the conversation or print it:
-
-```bash
-# Get your connected platforms
-curl -X GET "https://api.publora.com/api/v1/platform-connections" \
-  -H "x-publora-key: $PUBLORA_API_KEY"
-
-# Get post statistics
-curl -X POST "https://api.publora.com/api/v1/linkedin-post-statistics" \
-  -H "x-publora-key: $PUBLORA_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "platformId": "linkedin-abc123",
-    "postedId": "urn:li:share:7123456789012345678",
-    "queryTypes": "ALL"
-  }'
-
-# Get account statistics
-curl -X POST "https://api.publora.com/api/v1/linkedin-account-statistics" \
-  -H "x-publora-key: $PUBLORA_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "platformId": "linkedin-abc123",
-    "queryTypes": "ALL"
-  }'
-```
-
-**Platform ID Format:** `linkedin-{id}` where `{id}` is from `/platform-connections` response.
-
-Example IDs: `linkedin-Tz9W5i6ZYG`, `linkedin-abc123xyz`
-
-📖 **Full API documentation:** [docs.publora.com](https://docs.publora.com)
 
 ## Instructions
 
@@ -194,31 +141,6 @@ Resolve names to the URNs that @mentions need, so you never hand-write a member 
 
 Both are optional, and this tool takes no `platformId`: it searches across the account rather than one connection.
 
-### Metrics Reference
-
-| Metric | Description |
-|--------|-------------|
-| `IMPRESSION` | Total times content appeared in feeds |
-| `MEMBERS_REACHED` | Unique LinkedIn members who saw the post |
-| `RESHARE` | Number of reposts/shares |
-| `REACTION` | Total reactions (all types combined) |
-| `COMMENT` | Number of comments |
-
-### Engagement Rate Benchmarks
-
-**Average LinkedIn engagement rates by follower count:**
-
-| Followers | Good Engagement Rate |
-|-----------|---------------------|
-| < 5K | 3-5% |
-| 5K-50K | 2-3% |
-| 50K+ | 1-2% |
-
-**Good performing posts typically have:**
-- 2x your average impressions
-- Comment-to-reaction ratio above 10%
-- Engagement rate above your baseline
-
 ### Important Notes
 
 1. **Analytics delay**: LinkedIn analytics may take up to 24 hours to fully populate. Querying immediately after posting returns partial data.
@@ -236,15 +158,6 @@ Statistics come back as JSON from the Publora tools or REST endpoints: impressio
 Report the numbers to the user in a short table and say which post or account they belong to.
 
 ## Error Handling
-
-### Troubleshooting
-
-| Error | Cause | Solution |
-|-------|-------|----------|
-| "Platform ID not found" | Invalid connection ID | Run `list_connections` to get valid IDs |
-| "Post not found" | Wrong URN format | Use `urn:li:share:` or `urn:li:ugcPost:` format |
-| 429 Too Many Requests | Rate limited | Wait and retry with exponential backoff |
-| "message cannot exceed 1250 characters" | Comment too long | Shorten comment to under 1,250 chars |
 
 ## Examples
 
@@ -277,6 +190,9 @@ Show my LinkedIn follower growth for the last 30 days. How many new followers di
 
 ## Resources
 
+- [Setup and REST API fallback](references/setup.md)
+- [Metrics reference](references/metrics.md)
+- [Troubleshooting](references/troubleshooting.md)
 - Publora docs: https://docs.publora.com
 - MCP client setup: https://docs.publora.com/mcp/client-setup
 - MCP tools reference: https://docs.publora.com/mcp/tools-reference

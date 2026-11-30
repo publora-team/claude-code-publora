@@ -1,8 +1,8 @@
 ---
 name: instagram-post
-description: 'Use when the user wants to post or schedule to Instagram through Publora: a single image, a 2-10 image carousel, a Reel or a Story. Requires a Business account and an image or video; text-only posts are rejected by the API. Not for Threads (use threads-post). Trigger with "post this to Instagram" or "schedule an Instagram reel".'
+description: 'Use when the user wants to post or schedule to Instagram through Publora: a single image, a 2-10 image carousel, a Reel or a Story. Requires a Business account and an image or video; text-only posts are rejected by the API. Not for Threads (use threads-post). Trigger with "post this to Instagram", "schedule an Instagram reel", "make an Instagram carousel" or "share an IG story".'
 allowed-tools: mcp__plugin_publora_publora__account_context, mcp__plugin_publora_publora__list_connections, mcp__plugin_publora_publora__list_posts, mcp__plugin_publora_publora__get_post, mcp__plugin_publora_publora__post_stats, mcp__plugin_publora_publora__profile_stats
-version: 1.0.1
+version: 1.0.2
 author: Publora <support@publora.com>
 license: MIT
 compatibility: Designed for Claude Code with the bundled Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key). Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
@@ -22,61 +22,17 @@ Create and schedule Instagram posts using the Publora MCP server. Supports image
 
 ## Prerequisites
 
+- A Publora account. An Instagram Business account connected with OAuth in the [Publora dashboard](https://app.publora.com/dashboard). Personal and Creator accounts are not supported by the API.
+- The Publora MCP server (`https://mcp.publora.com/mcp`) connected to your agent; it signs in with OAuth.
+
+Read these only when you need them:
+
+- [Setup and REST API fallback](references/setup.md)
+- [Publora tools for this skill](references/tools.md)
+- [REST API details](references/rest-api.md)
+- [Troubleshooting](references/troubleshooting.md)
+
 **Plans:** Works on the free Starter plan. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
-
-### Getting Started
-
-1. **Create account** at [publora.com/register](https://publora.com/register) (free)
-2. **Convert to Business account** in Instagram settings (Personal and Creator accounts are NOT supported by the API)
-3. **Connect Instagram** via OAuth in [Publora Dashboard](https://app.publora.com/dashboard)
-4. **Get an API key** at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api), only if your agent cannot sign in with OAuth or you will use the REST API fallback below
-5. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
-   - **Older manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. If you find such an entry, tell the user and ask before changing anything. With their approval, either point that entry to `https://mcp.publora.com/mcp` in its current scope, keeping its authentication and account, or remove only that old entry once the bundled connection works with the intended account. Never add a second entry or delete credentials on your own.
-   - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
-   - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
-```
-
-   - **Agents without OAuth:** send the API key as `Authorization: Bearer $PUBLORA_API_KEY`:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp \
-  --header "Authorization: Bearer $PUBLORA_API_KEY"
-```
-
-   Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
-
-### REST API Fallback
-
-If the MCP server is unavailable or returns errors, use the REST API directly:
-
-**Base URL:** `https://api.publora.com/api/v1`
-
-**Authentication:** Use `x-publora-key` header (NOT `Authorization: Bearer`). Keep the key in the `PUBLORA_API_KEY` environment variable and reference it as `$PUBLORA_API_KEY`; never paste the key into the conversation or print it:
-
-```bash
-# Get your connected platforms
-curl -X GET "https://api.publora.com/api/v1/platform-connections" \
-  -H "x-publora-key: $PUBLORA_API_KEY"
-
-# Create a post
-curl -X POST "https://api.publora.com/api/v1/create-post" \
-  -H "x-publora-key: $PUBLORA_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "platforms": ["instagram-11223344"],
-    "content": "Your caption here #hashtag",
-    "scheduledTime": "2026-03-25T10:00:00Z"
-  }'
-```
-
-**Platform ID Format:** `instagram-{id}` where `{id}` is from `/platform-connections` response.
-
-Example IDs: `instagram-11223344`, `instagram-55667788`
-
-📖 **Full API documentation:** [docs.publora.com](https://docs.publora.com)
 
 ## Instructions
 
@@ -123,76 +79,6 @@ These limits are specific to the Instagram Graph API and differ from native app 
 
 - **50 posts per 24 hours** (some accounts report 25)
 
-### Available Tools
-
-#### create_post
-Create a new Instagram post.
-
-**Parameters:**
-- `platforms`: Array with your Instagram connection ID (e.g., `["instagram-11223344"]`)
-- `content`: Caption text (up to 2,200 characters)
-- `scheduledTime`: ISO 8601 UTC datetime. **Optional**: omit it and the post is created as a draft. Send a future time to schedule. A time five or more minutes in the past is rejected with `SCHEDULED_TIME_IN_PAST`, so for immediate posting use the current time plus a minute.
-- `mediaUrls`: up to 10 public **https** image or video URLs. Publora downloads them server-side and attaches them *before* validation, so media and scheduling happen in one call. This is the one-shot alternative to the draft then `get_upload_url` then `complete_media` flow. Ingestion is rate-limited to 60 URLs per hour.
-
-#### get_upload_url
-Get presigned URL for media uploads.
-
-**Parameters:**
-- `postGroupId`: Post ID to attach media to
-- `fileName`: File name (e.g., "photo.jpg")
-- `contentType`: Must be `image/jpeg` for images, `video/mp4` for video
-- `type`: `"image"` or `"video"`
-
-#### complete_media
-Finalize a file uploaded through `get_upload_url`, after the presigned `PUT` succeeds. Optional, because scheduling also finalizes pending media, but calling it early surfaces format and probe errors before publish. Not needed for media attached with `mediaUrls`.
-
-**Parameters:**
-- `mediaId`: the id returned by `get_upload_url`
-
-#### list_connections
-List your connected accounts with their platform IDs. Call this first and copy the IDs verbatim; they are never guessable.
-
-#### list_posts / get_post / update_post / delete_post
-Manage scheduled and draft posts. `update_post` also patches `content` and `platforms` on a draft or scheduled post, so fixing a typo or retargeting no longer means delete and recreate. `delete_media` and `prune_media_reference` clean up uploaded files.
-
-### Video Type Settings (via REST API)
-
-Control how videos are published via `platformSettings`:
-
-```json
-{
-  "platformSettings": {
-    "instagram": {
-      "videoType": "REELS"
-    }
-  }
-}
-```
-
-| Setting | Values | Default | Description |
-|---------|--------|---------|-------------|
-| `videoType` | `"REELS"`, `"STORIES"` | `"REELS"` | Determines how videos are published |
-
-Note: `platformSettings` is accepted by the MCP `create_post` and `update_post` tools as well as over REST. The schema is **strict**: a mistyped platform or key is rejected with a validation error rather than silently dropped.
-
-### Best Practices
-
-#### Content
-1. **First 125 chars matter**: This is what users see before tapping "more"
-2. **Hashtag strategy**: Use 5-15 relevant hashtags (max 30)
-3. **Image quality**: Use high-quality JPEG images for best results
-4. **Carousel engagement**: Carousels get higher engagement than single images
-
-#### Timing
-- **Best times**: 11 AM - 1 PM, 7 PM - 9 PM in target timezone
-- **Frequency**: 1-2 posts per day for growth
-- **Reels boost**: Reels get algorithmic preference over static images
-
-#### Engagement
-- Reply to comments within the first hour
-- Use location tags when relevant
-- Cross-promote from Stories to Feed
-
 ## Output
 
 `create_post` returns a `postGroupId` and the post's status: `draft` when no `scheduledTime` was sent, `scheduled` when a future time was sent, and with `publishNow: true` the post is sent right away at server time. Call `get_post` with the `postGroupId` to see the per-platform result, including the published post URL or the platform error.
@@ -214,17 +100,6 @@ Tell the user the status, the scheduled time in their timezone, and the `postGro
 5. **Stories disappear**: Stories are ephemeral and disappear after 24 hours.
 
 6. **Reel is the default**: Videos are published as Reels by default. To post a Story, use the REST API with `videoType: "STORIES"`.
-
-### Troubleshooting
-
-| Error | Cause | Solution |
-|-------|-------|----------|
-| "Business account required" | Using Personal/Creator account | Convert to Business account in Instagram settings |
-| "Invalid image format" | PNG or other non-JPEG format | Convert image to JPEG before uploading |
-| "Media upload failed" | File too large or wrong format | Check: images < 8 MB JPEG, videos < 300 MB MP4 |
-| "Carousel requires 2-10 items" | Wrong number of images | Ensure 2-10 images for carousel |
-| "Account not connected" | OAuth expired | Reconnect via Publora dashboard |
-| Rate limit (429) | Exceeded 50 posts/day | Wait 24 hours |
 
 ## Examples
 
@@ -266,6 +141,10 @@ Schedule this for tomorrow at 10 AM:
 
 ## Resources
 
+- [Setup and REST API fallback](references/setup.md)
+- [Publora tools for this skill](references/tools.md)
+- [REST API details](references/rest-api.md)
+- [Troubleshooting](references/troubleshooting.md)
 - Publora docs: https://docs.publora.com
 - MCP client setup: https://docs.publora.com/mcp/client-setup
 - MCP tools reference: https://docs.publora.com/mcp/tools-reference
