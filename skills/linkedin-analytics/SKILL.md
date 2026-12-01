@@ -38,7 +38,7 @@ Read these only when you need them:
 ### Workflow
 
 1. Call `list_connections` and pick the LinkedIn connection; copy its `platformId` verbatim.
-2. For numbers, call `post_stats` or `profile_stats`, or the REST analytics endpoints listed below.
+2. For numbers, call the REST analytics endpoints listed below with the key from `$PUBLORA_API_KEY`. The MCP tools `post_stats` and `profile_stats` do not cover LinkedIn.
 3. Before any reaction, comment or reshare, show the user exactly what will be posted under their name and wait for a yes.
 4. Run the engagement tool and report the id it returns.
 
@@ -153,7 +153,7 @@ Both are optional, and this tool takes no `platformId`: it searches across the a
 
 ## Output
 
-Statistics come back as JSON from the Publora tools or REST endpoints: impressions, reactions, comments and reshares per post, and follower and profile numbers for the account. Engagement actions (reaction, comment, reshare) return the created object's id, which you need to undo them.
+Statistics come back as JSON from the REST endpoints: impressions, reactions, comments and reshares per post, and follower and profile numbers for the account. Engagement actions (reaction, comment, reshare) return the created object's id, which you need to undo them.
 
 Report the numbers to the user in a short table and say which post or account they belong to.
 
