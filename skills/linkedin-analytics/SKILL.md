@@ -5,7 +5,7 @@ allowed-tools: mcp__plugin_publora_publora__account_context, mcp__plugin_publora
 version: 1.0.5
 author: Publora <support@publora.com>
 license: MIT
-compatibility: Designed for Claude Code with the bundled Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key). Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
+compatibility: Designed for Claude Code with the Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key), added with `claude mcp add --transport http publora https://mcp.publora.com/mcp` if its tools are not available yet. Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
 tags:
 - publora
 - linkedin
@@ -23,7 +23,7 @@ Track impressions, engagement and follower growth for your LinkedIn posts and pr
 ## Prerequisites
 
 - A Publora account. LinkedIn connected with OAuth in the [Publora dashboard](https://app.publora.com/dashboard).
-- The Publora MCP server (`https://mcp.publora.com/mcp`) connected to your agent; it signs in with OAuth.
+- The Publora MCP server (`https://mcp.publora.com/mcp`) connected to your agent. If its tools are not available yet, add it yourself and sign in with OAuth: in Claude Code run `claude mcp add --transport http publora https://mcp.publora.com/mcp`, then `/mcp`.
 
 Read these only when you need them:
 
@@ -158,6 +158,22 @@ Statistics come back as JSON from the REST endpoints: impressions, reactions, co
 Report the numbers to the user in a short table and say which post or account they belong to.
 
 ## Error Handling
+
+1. **Publora tools missing**: the MCP server is not connected. Ask the user to run `claude mcp add --transport http publora https://mcp.publora.com/mcp` and then `/mcp` to sign in. If the agent cannot sign in with OAuth, use the API key option in [Setup](references/setup.md).
+
+2. **"Platform ID not found"**: the connection ID is wrong or stale. Call `list_connections` again and copy the LinkedIn `platformId` verbatim.
+
+3. **"Post not found"**: the post URN is in the wrong format. Use `urn:li:share:...` or `urn:li:ugcPost:...`.
+
+4. **Expired LinkedIn connection**: if LinkedIn's authorization has expired, tell the user to reconnect LinkedIn in the [Publora dashboard](https://app.publora.com/dashboard) instead of retrying.
+
+5. **429 Too Many Requests**: wait and retry with exponential backoff.
+
+6. **Comment longer than 1,250 characters**: LinkedIn rejects it. Show the user a shorter version before posting.
+
+7. **Missing numbers**: LinkedIn does not return every metric for every post type or account. Report what came back and say which metrics were not available instead of guessing.
+
+See [Troubleshooting](references/troubleshooting.md) for the full table.
 
 ## Examples
 

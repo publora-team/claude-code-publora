@@ -6,7 +6,7 @@
 2. **Connect TikTok** via OAuth in [Publora Dashboard](https://app.publora.com/dashboard)
 3. **Get an API key** at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api), only if your agent cannot sign in with OAuth or you will use the REST API fallback below
 4. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
-   - **Older manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. If you find such an entry, tell the user and ask before changing anything. With their approval, either point that entry to `https://mcp.publora.com/mcp` in its current scope, keeping its authentication and account, or remove only that old entry once the bundled connection works with the intended account. Never add a second entry or delete credentials on your own.
+   - **Older manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from `https://mcp.publora.com/mcp`. If you find such an entry, tell the user and ask before changing anything. With their approval, either point that entry to `https://mcp.publora.com/mcp` in its current scope, keeping its authentication and account, or remove only that old entry once the `/mcp` connection works with the intended account. Never add a second entry or delete credentials on your own.
    - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
    - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
 

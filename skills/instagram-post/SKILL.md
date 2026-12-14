@@ -5,7 +5,7 @@ allowed-tools: mcp__plugin_publora_publora__account_context, mcp__plugin_publora
 version: 1.0.5
 author: Publora <support@publora.com>
 license: MIT
-compatibility: Designed for Claude Code with the bundled Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key). Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
+compatibility: Designed for Claude Code with the Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key), added with `claude mcp add --transport http publora https://mcp.publora.com/mcp` if its tools are not available yet. Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
 tags:
 - publora
 - instagram
@@ -23,7 +23,7 @@ Create and schedule Instagram posts using the Publora MCP server. Supports image
 ## Prerequisites
 
 - A Publora account. An Instagram Business account connected with OAuth in the [Publora dashboard](https://app.publora.com/dashboard). Personal and Creator accounts are not supported by the API.
-- The Publora MCP server (`https://mcp.publora.com/mcp`) connected to your agent; it signs in with OAuth.
+- The Publora MCP server (`https://mcp.publora.com/mcp`) connected to your agent. If its tools are not available yet, add it yourself and sign in with OAuth: in Claude Code run `claude mcp add --transport http publora https://mcp.publora.com/mcp`, then `/mcp`.
 
 Read these only when you need them:
 

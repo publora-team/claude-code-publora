@@ -5,7 +5,7 @@ allowed-tools: mcp__plugin_publora_publora__account_context, mcp__plugin_publora
 version: 1.0.5
 author: Publora <support@publora.com>
 license: MIT
-compatibility: Designed for Claude Code with the bundled Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key). Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
+compatibility: Designed for Claude Code with the Publora MCP server (https://mcp.publora.com/mcp, OAuth sign-in or an API key), added with `claude mcp add --transport http publora https://mcp.publora.com/mcp` if its tools are not available yet. Requires a Publora account with the target social account connected; the free Starter plan includes MCP access.
 tags:
 - publora
 - youtube
@@ -24,7 +24,7 @@ Create and schedule posts to YouTube, Facebook Pages, and Mastodon using the Pub
 ## Prerequisites
 
 - A Publora account. The target account connected with OAuth in the [Publora dashboard](https://app.publora.com/dashboard): a YouTube channel, a Facebook Page (not a personal profile) or a Mastodon account.
-- The Publora MCP server (`https://mcp.publora.com/mcp`) connected to your agent; it signs in with OAuth.
+- The Publora MCP server (`https://mcp.publora.com/mcp`) connected to your agent. If its tools are not available yet, add it yourself and sign in with OAuth: in Claude Code run `claude mcp add --transport http publora https://mcp.publora.com/mcp`, then `/mcp`.
 
 Read these only when you need them:
 

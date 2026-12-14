@@ -13,6 +13,12 @@ claude plugin install publora@publora
 
 Then run `/mcp`, select the Publora server and sign in in the browser window that opens.
 
+Installed the skills from another marketplace that does not ship `.mcp.json`? Add the server yourself, then run `/mcp` and sign in:
+
+```bash
+claude mcp add --transport http publora https://mcp.publora.com/mcp
+```
+
 Headless machine? Create an API key at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api) and add the server with `Authorization: Bearer sk_...` instead, as shown in the [client setup docs](https://docs.publora.com/mcp/client-setup).
 
 ## Requirements
@@ -38,7 +44,7 @@ Posts are created as drafts unless you ask for a time or to publish now. The ski
 
 ## What the plugin touches
 
-- Network: `https://mcp.publora.com/mcp` only (declared in `.mcp.json`)
+- Network: `https://mcp.publora.com/mcp` only (declared in `.mcp.json` when installed from this repository, otherwise added by you with `claude mcp add`)
 - No scripts, hooks or local files
 
 ## Source
